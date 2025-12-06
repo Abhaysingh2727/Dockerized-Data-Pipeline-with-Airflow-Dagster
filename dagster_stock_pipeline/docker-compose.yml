@@ -1,0 +1,24 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pguser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pgpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-stocks_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+  dagster:
+    build: ./docker
+    env_file: .env
+    volumes:
+      - ./pipeline:/opt/pipeline
+    depends_on:
+      - postgres
+    ports:
+      - "3000:3000" # dagit UI
+    command: ["/bin/bash", "/opt/pipeline/entrypoint.sh"]
+volumes:
+  pgdata:
